@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uploader File - Pro</title>
+    
+    <!-- আপনার দেওয়া লোগোটি এখানে টাইটেল আইকন হিসেবে সেট করা হলো -->
+    <link rel="icon" type="image/png" href="https://res.cloudinary.com/dukooy5f1/image/upload/v1685466452/my_logo_ao2nu4.png">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fff5f8;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .uploader-card {
+            background: #fff;
+            width: 100%;
+            max-width: 400px;
+            padding: 50px 25px 30px;
+            border-radius: 35px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 25px rgba(255, 20, 147, 0.3), 0 15px 50px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 20, 147, 0.15);
+        }
+
+        .uploader-card img {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            position: absolute;
+            top: -45px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid #fff;
+            box-shadow: 0 10px 20px rgba(255, 20, 147, 0.2);
+            object-fit: cover;
+        }
+
+        h2 { color: #d63384; font-size: 22px; margin: 15px 0 25px; }
+
+        .form-group { text-align: left; margin-bottom: 20px; }
+        .form-group label { font-size: 13px; color: #ff1493; font-weight: 600; margin-left: 5px; }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 15px;
+            border: 2px solid #ffe4ef;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .drop-zone {
+            width: 100%;
+            height: 150px;
+            border: 2px dashed #ff1493;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #fffafa;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+        .drop-zone.drag-over {
+            background: #ffe4ef;
+            border-style: solid;
+            transform: scale(1.02);
+        }
+
+        .progress-box {
+            display: none;
+            margin: 20px 0;
+            text-align: left;
+        }
+        .progress-bar-bg {
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 12px;
+            width: 100%;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #ff416c, #ff4b2b);
+            transition: width 0.3s;
+        }
+        #percent-text { font-size: 12px; font-weight: bold; color: #ff1493; }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(90deg, #ff1493, #ff4b2b);
+            border: none;
+            border-radius: 50px;
+            padding: 15px;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4);
+            cursor: pointer;
+        }
+        .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .btn-reset {
+            width: 100%;
+            background: transparent;
+            border: 1px solid #ff1493;
+            color: #ff1493;
+            padding: 10px;
+            border-radius: 50px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        #file-status { font-size: 12px; margin-top: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="uploader-card">
+    <img src="https://res.cloudinary.com/dukooy5f1/image/upload/v1729016768/Clipped_image_20240819_022547_b9nc3j.png" alt="Logo">
+    
+    <h2>File Uploader</h2>
+
+    <form id="uploadForm">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="username" class="form-control" placeholder="Enter your name" required>
+        </div>
+
+        <div class="drop-zone" id="drop-zone">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 40px; color: #ff1493;"></i>
+            <p style="font-size: 13px; margin-top: 10px; color: #666;">Drag & Drop or Tap to Select</p>
+            <div id="file-status"></div>
+            <input type="file" id="file-input" style="display: none;">
+        </div>
+
+        <div class="progress-box" id="progressBox">
+            <div style="display: flex; justify-content: space-between;">
+                <span style="font-size: 12px; color: #666;" id="loading-msg">Uploading...</span>
+                <span id="percent-text">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBar"></div>
+            </div>
+        </div>
+
+        <button type="button" class="btn-submit" id="submitBtn" onclick="startUpload()">UPLOAD NOW</button>
+        <button type="reset" class="btn-reset" onclick="resetAll()">RESET FORM</button>
+    </form>
+</div>
+
+<script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+
+<script>
+    // আপনার Web App URL এখানে বসান
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz6sCVoM-gm5Ek0nONnFkLX77jmbH6cA4AsVcfxBvAusFChBHf7JihcblZPIqfnIQSO/exec";
+    const SECRET_TOKEN = "ASV_UPLOADER_SECURE_2024";
+
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const fileStatus = document.getElementById('file-status');
+    let selectedFile = null;
+
+    dropZone.onclick = () => fileInput.click();
+
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        if (e.dataTransfer.files.length) {
+            selectedFile = e.dataTransfer.files[0];
+            updateFileInfo();
+        }
+    });
+
+    fileInput.onchange = () => {
+        if (fileInput.files.length) {
+            selectedFile = fileInput.files[0];
+            updateFileInfo();
+        }
+    };
+
+    function updateFileInfo() {
+        fileStatus.style.color = "#28a745";
+        fileStatus.innerText = "Selected: " + selectedFile.name;
+    }
+
+    async function runGAS(action, payload) {
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({ token: SECRET_TOKEN, action, payload })
+            });
+            return await response.json();
+        } catch (err) {
+            return { success: false, message: "Network Error!" };
+        }
+    }
+
+    function startUpload() {
+        const username = document.getElementById('username').value;
+        if (!username || !selectedFile) {
+            swal("Oops!", "Please enter name and select a file!", "warning");
+            return;
+        }
+
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('progressBox').style.display = 'block';
+        
+        const reader = new FileReader();
+        
+        reader.onprogress = (e) => {
+            if (e.lengthComputable) {
+                const percent = Math.round((e.loaded / e.total) * 30);
+                updateUI(percent, "Reading file...");
+            }
+        };
+
+        reader.onload = async function(e) {
+            const fileData = e.target.result.split(",")[1];
+            const mimeType = e.target.result.split(";")[0].split(":")[1];
+            
+            updateUI(50, "Uploading to Server...");
+
+            const formObj = {
+                username: username,
+                fileData: fileData,
+                mimeType: mimeType,
+                fileName: selectedFile.name
+            };
+
+            const res = await runGAS('processFile', formObj);
+
+            if (res.success) {
+                updateUI(100, "Completed!");
+                setTimeout(() => {
+                    swal("Success!", res.message, "success");
+                    resetAll();
+                }, 500);
+            } else {
+                swal("Error!", res.message, "error");
+                document.getElementById('submitBtn').disabled = false;
+            }
+        };
+        
+        reader.readAsDataURL(selectedFile);
+    }
+
+    function updateUI(val, msg) {
+        document.getElementById('progressBar').style.width = val + "%";
+        document.getElementById('percent-text').innerText = val + "%";
+        document.getElementById('loading-msg').innerText = msg;
+    }
+
+    function resetAll() {
+        document.getElementById('uploadForm').reset();
+        selectedFile = null;
+        fileStatus.innerText = "";
+        document.getElementById('progressBox').style.display = 'none';
+        document.getElementById('submitBtn').disabled = false;
+        updateUI(0, "Uploading...");
+    }
+</script>
+
+</body>
+</html>
